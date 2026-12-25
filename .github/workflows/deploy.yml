@@ -17,7 +17,7 @@ concurrency:
 jobs:
   build:
     name: בונים את האתר
-    if: github.repository == 'okorai/class-page'
+    if: github.repository == 'ordan1000-max/class-demo'
     runs-on: ubuntu-latest
     steps:
       - name: מורידים את הקוד
