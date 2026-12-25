@@ -1,0 +1,46 @@
+name: פרסום האתר
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: בונים את האתר
+    if: github.repository == 'okorai/class-page'
+    runs-on: ubuntu-latest
+    steps:
+      - name: מורידים את הקוד
+        uses: actions/checkout@v6
+      - name: בודקים את הכרטיסים
+        run: node scripts/check-cards.mjs
+      - name: בונים את האתר
+        run: node scripts/build-site.mjs
+      - name: מגדירים את GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: מעלים את האתר
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    name: מפרסמים
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: מפרסמים ל-GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
